@@ -1,6 +1,6 @@
 {
   "name": "@kawarp/core",
-  "version": "1.1.1",
+  "version": "1.4.0",
   "description": "Fluid animated background renderer using WebGL, Kawase blur, and domain warping",
   "keywords": [
     "webgl",
@@ -11,7 +11,7 @@
     "canvas",
     "graphics"
   ],
-  "license": "AGPL-3.0",
+  "license": "MIT",
   "author": "Better Lyrics",
   "homepage": "https://github.com/better-lyrics/kawarp",
   "repository": {
@@ -30,6 +30,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./frame": {
+      "types": "./dist/frame.d.ts",
+      "import": "./dist/frame.js"
     }
   },
   "files": [
@@ -39,11 +43,16 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch --preserveWatchOutput",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@kawarp/core-baseline": "npm:@kawarp/core@1.2.2",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^22.15.3",
-    "typescript": "5.9.2"
+    "@vitest/browser-playwright": "5.0.2",
+    "playwright": "1.63.0",
+    "typescript": "5.9.2",
+    "vitest": "5.0.2"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@kawarp/angular",
-  "version": "1.0.0",
+  "version": "1.1.5",
   "description": "Angular component for Kawarp fluid animated backgrounds",
   "keywords": [
     "angular",
@@ -12,7 +12,7 @@
     "canvas",
     "component"
   ],
-  "license": "AGPL-3.0",
+  "license": "MIT",
   "author": "Better Lyrics",
   "homepage": "https://github.com/better-lyrics/kawarp",
   "repository": {

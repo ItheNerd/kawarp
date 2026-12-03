@@ -14,6 +14,9 @@ const METHODS = [
   { name: "loadImage(url)", desc: "Load image from URL" },
   { name: "loadGradient(colors, angle?)", desc: "Load gradient as source" },
   { name: "loadBlob(blob)", desc: "Load from Blob or File" },
+  { name: "loadVideo(video, options?)", desc: "Follow a playing video" },
+  { name: "unloadVideo()", desc: "Stop following, keep last frame" },
+  { name: "sampleSource(size?)", desc: "Small RGBA thumbnail of the source" },
   { name: "start()", desc: "Start animation" },
   { name: "stop()", desc: "Stop animation" },
   { name: "resize()", desc: "Update dimensions" },
@@ -31,13 +34,13 @@ const OPTIONS = [
     name: "blurPasses",
     type: "number",
     default: "8",
-    desc: "Kawase blur passes (1-40)",
+    desc: "Kawase blur passes (0-40, 0 skips the blur)",
   },
   {
     name: "animationSpeed",
     type: "number",
     default: "1.0",
-    desc: "Animation speed multiplier",
+    desc: "Animation speed multiplier (0-16)",
   },
   {
     name: "transitionDuration",
@@ -75,6 +78,18 @@ const OPTIONS = [
     default: "1.0",
     desc: "Overall zoom level of the effect (0.01-4)",
   },
+  {
+    name: "highPrecisionInput",
+    type: "boolean",
+    default: "false",
+    desc: "Float32 history for smoothed video (creation only)",
+  },
+  {
+    name: "highPrecisionOutput",
+    type: "boolean",
+    default: "false",
+    desc: "Float16 drawing buffer (creation only)",
+  },
 ];
 
 const QUICK_START_CODE = `import { Kawarp } from '@kawarp/core';
@@ -84,6 +99,15 @@ const kawarp = new Kawarp(canvas);
 
 await kawarp.loadImage('path/to/image.jpg');
 kawarp.start();`;
+
+const FRAME_CODE = `import { frame } from '@kawarp/core/frame';
+
+// RGBA pixels in, RGBA pixels out
+const pixels = frame(rgba, width, height, 1200, 630, {
+  warpIntensity: 0.9,
+  saturation: 1.4,
+  time: 12,
+});`;
 
 const REACT_BASIC_CODE = `import { Kawarp } from '@kawarp/react';
 
@@ -118,6 +142,16 @@ function App() {
 
 const REACT_PROPS = [
   { name: "src", type: "string", desc: "Image URL (auto-loads on change)" },
+  {
+    name: "video",
+    type: "HTMLVideoElement",
+    desc: "Playing video to follow, takes precedence over src",
+  },
+  {
+    name: "videoOptions",
+    type: "KawarpVideoOptions",
+    desc: "Sample size, frame rate, and smoothing",
+  },
   {
     name: "autoPlay",
     type: "boolean",
@@ -269,6 +303,22 @@ export function Documentation() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-lg font-medium text-white">
+              Still frames without WebGL
+            </h3>
+            <p className="mb-4 text-sm text-zinc-500">
+              <code className="font-mono text-zinc-300">
+                @kawarp/core/frame
+              </code>{" "}
+              draws one frame on the CPU, for servers and build steps that have
+              no WebGL. The output matches{" "}
+              <code className="font-mono text-zinc-300">renderFrame(time)</code>
+              .
+            </p>
+            <CodeBlock code={FRAME_CODE} />
           </div>
 
           <div className="border-t border-white/10 pt-12">
